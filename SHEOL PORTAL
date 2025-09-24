@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SHEOL — Chamber of Doors</title>
+  <meta name="description" content="A ritual gateway into SHEOL: choose your door and claim a relic." />
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --panel: #0f0f12;
+      --ink: #e9e6da;           /* bone-white */
+      --citrine: #c5a54a;       /* citrine accent */
+      --olive: #5a6b4b;         /* olive accent */
+      --russet: #7a3a2f;        /* russet accent */
+      --muted: #b9b5a7;
+      --glow: 0 0 0 transparent;
+    }
+    html, body {height: 100%;}
+    body {
+      margin: 0; background: radial-gradient(1200px 800px at 50% -10%, #121217 15%, var(--bg) 60%);
+      color: var(--ink);
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      letter-spacing: 0.1px;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    }
+    .wrap {max-width: 1080px; margin: 0 auto; padding: 32px 20px 80px;}
+    header {text-align: center; margin: 12px 0 28px;}
+    h1 {font-size: 34px; margin: 6px 0 6px; letter-spacing: 1px;}
+    .sigil {width: 90px; height: 90px; border-radius: 999px; margin: 0 auto 8px; background: conic-gradient(from 0deg, #222, #111 35%, #1a1a1f 70%, #111);
+      display:flex; align-items:center; justify-content:center; box-shadow: 0 0 60px rgba(197,165,74,0.08); border: 1px solid #1e1e24;}
+    .sigil::after {content:"☉"; color: var(--citrine); font-size: 30px; opacity: .85;}
+    .lede {color: var(--muted); font-size: 15px; max-width: 680px; margin: 6px auto 0;}
+
+    /* DOOR GRID (landing) */
+    .doors {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 22px 0 34px;
+    }
+    @media (max-width: 900px){ .doors {grid-template-columns: 1fr;}}
+
+    .door {
+      position: relative; overflow: hidden; border-radius: 16px; background: #131318; min-height: 180px; cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 12px 50px rgba(0,0,0,0.45);
+    }
+    .door img {position:absolute; inset:0; width:100%; height:100%; object-fit: cover; filter: saturate(.9) contrast(.95) brightness(.8);
+      transform: scale(1.04); transition: transform .35s ease, filter .35s ease;}
+    .door::before{content:""; position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.55) 60%, rgba(0,0,0,.85));}
+    .door:hover img{transform: scale(1.08); filter: saturate(1) contrast(1) brightness(.9);}  
+    .door .label{position:absolute; left:14px; right:14px; bottom:14px;}
+    .kicker{font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: #d2c79b; opacity:.9}
+    .title{font-size: 20px; margin-top: 4px;}
+    .scarcity{font-size: 12px; color: #d9d5c6; opacity:.7}
+
+    /* CHAMBERS */
+    section.chamber{margin: 46px 0 12px; padding: 22px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.0)); border: 1px solid #1f1f26; border-radius: 16px;}
+    section.chamber h2{font-size: 22px; margin: 0 0 6px; letter-spacing: 0.5px;}
+    .note{color: var(--muted); font-size: 14px; margin-bottom: 14px;}
+
+    .relic {
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: stretch; background: var(--panel); border: 1px solid #1d1d22;
+      border-radius: 16px; overflow: hidden; box-shadow: 0 10px 50px rgba(0,0,0,.35);
+    }
+    @media (max-width: 900px){ .relic{grid-template-columns: 1fr;}}
+    .relic .art{ position: relative; min-height: 300px; background: #0e0e12;}
+    .relic .art img{ position:absolute; inset:0; width:100%; height:100%; object-fit: cover; filter: contrast(.96) brightness(.95);}
+
+    .relic .meta{ padding: 18px; display:flex; flex-direction:column; gap: 10px;}
+    .relic .meta h3{ margin:0; font-size: 22px;}
+    .relic .meta .spec{ font-size: 13px; color: var(--muted);}
+    .lore{ font-size: 15px; line-height: 1.5; color: #e7e3d6;}
+
+    .cta-row{ display:flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;}
+    .btn { appearance: none; border: 1px solid #2a2a31; background: #121218; color: var(--ink); padding: 10px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; letter-spacing: .3px; }
+    .btn:hover{ border-color: #35353d; box-shadow: 0 0 0 2px rgba(197,165,74,0.15);}
+    .btn.primary{ background: linear-gradient(180deg, #2a2a22, #161612); border-color: #3e3e2a;}
+    .btn.primary span{ color: var(--citrine);}    
+    .btn.ghost{ opacity:.9;}
+
+    .progress {font-size: 12px; color: #d9d5c6; opacity:.75}
+
+    /* MINI NAV (switch featured relic without showing a list) */
+    .switcher {display:flex; gap: 8px; margin-top: 10px;}
+    .dot {width: 12px; height: 12px; border-radius: 99px; background: #2a2a31; border: 1px solid #3a3a44; cursor:pointer;}
+    .dot.active{ background: var(--citrine); border-color: #b5953c;}
+
+    footer {margin-top: 60px; text-align:center; color: var(--muted); font-size: 12px; opacity:.8}
+    a {color: var(--citrine); text-decoration: none;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="sigil"></div>
+      <h1>CHAMBER OF DOORS</h1>
+      <p class="lede">Welcome to SHEOL. Choose your gate. Inside each chamber, a single relic is revealed — the rest remain hidden, waiting. When a relic is claimed, the next takes its place.</p>
+    </header>
+
+    <!-- Landing Doors (no lists; three elegant gates) -->
+    <div class="doors">
+      <a class="door" href="#gate-masques" title="Enter the Masques">
+        <img src="https://images.unsplash.com/photo-1549880338-65ddcdfd017b?q=80&w=1600&auto=format&fit=crop" alt="Masques Gate"/>
+        <div class="label">
+          <div class="kicker">First Gate</div>
+          <div class="title">Dybbuk Masques</div>
+          <div class="scarcity">Only <span id="count-masques">6</span> remain</div>
+        </div>
+      </a>
+      <a class="door" href="#gate-postcards" title="Enter the Postcards">
+        <img src="https://images.unsplash.com/photo-1489269637500-aa0e75768394?q=80&w=1600&auto=format&fit=crop" alt="Postcards Gate"/>
+        <div class="label">
+          <div class="kicker">Second Gate</div>
+          <div class="title">Postcards from the Abyss</div>
+          <div class="scarcity">Only <span id="count-postcards">5</span> remain</div>
+        </div>
+      </a>
+      <a class="door" href="#gate-oils" title="Enter the Oils">
+        <img src="https://images.unsplash.com/photo-1543248939-ff40856f65d5?q=80&w=1600&auto=format&fit=crop" alt="Original Oils Gate"/>
+        <div class="label">
+          <div class="kicker">Final Gate</div>
+          <div class="title">Original Oils (1/1)</div>
+          <div class="scarcity">Only <span id="count-oils">2</span> remain</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- GATE: MASQUES -->
+    <section id="gate-masques" class="chamber" aria-label="Dybbuk Masques">
+      <h2>First Gate — Dybbuk Masques</h2>
+      <div class="note">A masque is not worn. It fuses to the marrow. One relic is revealed; others sleep until this one is claimed.</div>
+
+      <!-- Featured relic (swap content via JSON config below) -->
+      <div class="relic" data-series="masques">
+        <div class="art"><img id="masques-image" src="https://images.unsplash.com/photo-1526312426976-593c2b999c1a?q=80&w=1600&auto=format&fit=crop" alt="Masque"></div>
+        <div class="meta">
+          <h3 id="masques-title">Masque XIII</h3>
+          <div class="spec" id="masques-spec">Oil on Panel, 6×6 inches — Edition of 10</div>
+          <div class="lore" id="masques-lore">The marrow sings beneath this mask; it is listening for its keeper.</div>
+          <div class="cta-row">
+            <a id="masques-link" class="btn primary" href="#" target="_blank"><span>🜏 Claim this Masque</span></a>
+            <button class="btn ghost" data-action="notify" data-series="masques">Notify me when this door changes</button>
+          </div>
+          <div class="progress" id="masques-progress">1 of <span class="total"></span> revealed</div>
+          <div class="switcher" id="masques-switcher"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GATE: POSTCARDS -->
+    <section id="gate-postcards" class="chamber" aria-label="Postcards from the Abyss">
+      <h2>Second Gate — Postcards from the Abyss</h2>
+      <div class="note">Fragments carried from the Hinterlands. One fragment surfaces at a time.</div>
+
+      <div class="relic" data-series="postcards">
+        <div class="art"><img id="postcards-image" src="https://images.unsplash.com/photo-1601134467661-3d775b999c8b?q=80&w=1600&auto=format&fit=crop" alt="Postcard"></div>
+        <div class="meta">
+          <h3 id="postcards-title">Postcard VII</h3>
+          <div class="spec" id="postcards-spec">Oil on Panel, 12×16 inches — 1/1</div>
+          <div class="lore" id="postcards-lore">A ruin glimpsed once, then forgotten. It remembers you.</div>
+          <div class="cta-row">
+            <a id="postcards-link" class="btn primary" href="#" target="_blank"><span>✉️ Claim this Postcard</span></a>
+            <button class="btn ghost" data-action="notify" data-series="postcards">Notify me when this door changes</button>
+          </div>
+          <div class="progress" id="postcards-progress">1 of <span class="total"></span> revealed</div>
+          <div class="switcher" id="postcards-switcher"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GATE: OILS -->
+    <section id="gate-oils" class="chamber" aria-label="Original Oils">
+      <h2>Final Gate — Original Oils (1/1)</h2>
+      <div class="note">Relics of mastery. Only the strong may carry them. When one vanishes, the next steps forward.</div>
+
+      <div class="relic" data-series="oils">
+        <div class="art"><img id="oils-image" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1600&auto=format&fit=crop" alt="Original Oil"></div>
+        <div class="meta">
+          <h3 id="oils-title">The Keeper’s Masque</h3>
+          <div class="spec" id="oils-spec">Oil on Canvas, 30×40 inches — 1 ETH</div>
+          <div class="lore" id="oils-lore">It waits for the one strong enough to bear its gaze.</div>
+          <div class="cta-row">
+            <a id="oils-link" class="btn primary" href="#" target="_blank"><span>🔥 Claim this Original</span></a>
+            <button class="btn ghost" data-action="notify" data-series="oils">Notify me when this door changes</button>
+          </div>
+          <div class="progress" id="oils-progress">1 of <span class="total"></span> revealed</div>
+          <div class="switcher" id="oils-switcher"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© SHEOL — An imaginal world by Andrés Del Vecchio. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    // ======== CONFIG ========
+    // Replace placeholder images/links/titles with your real works.
+    // Only ONE relic shows per gate; dots let you switch without ever showing a flat list.
+
+    const DATA = {
+      masques: [
+        {
+          title: "Masque XIII",
+          spec: "Oil on Panel, 6×6 inches — Edition of 10",
+          lore: "The marrow sings beneath this mask; it is listening for its keeper.",
+          image: "https://images.unsplash.com/photo-1526312426976-593c2b999c1a?q=80&w=1600&auto=format&fit=crop",
+          link: "https://superrare.com/andresdelvecchio/masque-xiii"
+        },
+        {
+          title: "Masque XIV",
+          spec: "Oil on Panel, 6×6 inches — Edition of 10",
+          lore: "This one guards sorrow until chosen.",
+          image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1600&auto=format&fit=crop",
+          link: "https://superrare.com/andresdelvecchio/masque-xiv"
+        },
+        // ...add more Masques here
+      ],
+      postcards: [
+        {
+          title: "Postcard VII",
+          spec: "Oil on Panel, 12×16 inches — 1/1",
+          lore: "A ruin glimpsed once, then forgotten. It remembers you.",
+          image: "https://images.unsplash.com/photo-1601134467661-3d775b999c8b?q=80&w=1600&auto=format&fit=crop",
+          link: "https://superrare.com/andresdelvecchio/postcard-vii"
+        },
+        {
+          title: "Postcard VIII",
+          spec: "Oil on Panel, 12×16 inches — 1/1",
+          lore: "A horizon that no mortal eye should see.",
+          image: "https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1600&auto=format&fit=crop",
+          link: "https://superrare.com/andresdelvecchio/postcard-viii"
+        },
+        // ...add more Postcards here
+      ],
+      oils: [
+        {
+          title: "The Keeper’s Masque",
+          spec: "Oil on Canvas, 30×40 inches — 1 ETH",
+          lore: "It waits for the one strong enough to bear its gaze.",
+          image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1600&auto=format&fit=crop",
+          link: "https://superrare.com/andresdelvecchio/keepers-masque"
+        },
+        {
+          title: "The Sorrow Masque",
+          spec: "Oil on Canvas, 30×40 inches — 1 ETH",
+          lore: "A song of silence, bound in paint.",
+          image: "https://images.unsplash.com/photo-1543248939-ff40856f65d5?q=80&w=1600&auto=format&fit=crop",
+          link: "https://superrare.com/andresdelvecchio/sorrow-masque"
+        }
+      ]
+    };
+
+    // If you want to show accurate counts on the landing doors, set them here:
+    document.getElementById('count-masques').textContent = DATA.masques.length;
+    document.getElementById('count-postcards').textContent = DATA.postcards.length;
+    document.getElementById('count-oils').textContent = DATA.oils.length;
+
+    // Utility to mount one relic into a chamber by index
+    function mount(series, index){
+      const item = DATA[series][index];
+      document.getElementById(series+'-image').src = item.image;
+      document.getElementById(series+'-title').textContent = item.title;
+      document.getElementById(series+'-spec').textContent = item.spec;
+      document.getElementById(series+'-lore').textContent = item.lore;
+      document.getElementById(series+'-link').href = item.link;
+      document.querySelector('#'+series+'-progress .current');
+    }
+
+    // Build dot switchers and progress text without exposing a long list
+    function initSeries(series){
+      const total = DATA[series].length;
+      document.querySelector('#'+series+'-progress .total')?.remove();
+      const progressEl = document.getElementById(series+'-progress');
+      progressEl.innerHTML = `1 of <span class="total">${total}</span> revealed`;
+
+      const switcher = document.getElementById(series+'-switcher');
+      switcher.innerHTML = '';
+      DATA[series].forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' + (i===0 ? ' active' : '');
+        dot.title = `Reveal ${series} ${i+1}`;
+        dot.addEventListener('click', () => {
+          Array.from(switcher.children).forEach(c=>c.classList.remove('active'));
+          dot.classList.add('active');
+          mount(series, i);
+          progressEl.innerHTML = `${i+1} of <span class="total">${total}</span> revealed`;
+        });
+        switcher.appendChild(dot);
+      });
+
+      mount(series, 0);
+    }
+
+    ['masques','postcards','oils'].forEach(initSeries);
+
+    // Placeholder for a simple notify action
+    document.querySelectorAll('[data-action="notify"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        alert('Notification placeholder — link this to your CABAL or email capture.');
+      });
+    });
+  </script>
+</body>
+</html>
